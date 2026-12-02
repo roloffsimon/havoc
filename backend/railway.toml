@@ -20,5 +20,10 @@ healthcheckPath = "/api/health"
 # ~2.5× headroom for heavier days while catching genuine hangs much
 # faster than the previous 600s tolerance.
 healthcheckTimeout = 120
-restartPolicyType = "on_failure"
-restartPolicyMaxRetries = 3
+# "always", not "on_failure"/3: in Oct 2026 a run of OOM kills exhausted
+# the three retries and Railway REMOVED the deployment outright. The
+# backend then stayed dark for ~7 weeks while the site silently fell
+# back to mock data. With "always" a crashed container keeps coming
+# back (the daily job is idempotent per day), so a heavy day costs one
+# missed run, not the whole service.
+restartPolicyType = "always"
